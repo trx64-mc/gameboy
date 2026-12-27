@@ -1,6 +1,6 @@
 # Game Boy and Game Boy Advance
 
-Two cores for TRX64U MultiCore on the C64 Ultimate and the Ultimate 64 Elite II (XC7A50T):
+Two cores for TRX64U MultiCore on the C64 Ultimate and the Ultimate 64 Elite II (XC7A50T or XC7A100T):
 
 | Core | Folder | ID register | Plays |
 |---|---|---|---|
@@ -15,6 +15,12 @@ This repository is also the first outside walk of
 [docs/coreexample-audit.md](docs/coreexample-audit.md).
 
 No ROM, BIOS or cartridge image is in this repository or in a `.cor` it publishes.
+
+## New in 0.4.0
+
+- **For both FPGAs**: a release holds one file for a board with the XC7A50T (`gameboy.cor` or `gba.cor`) and one for a board with the XC7A100T (`gameboy_100T.cor` or `gba_100T.cor`), with the same version. F8 System of host 0.4.0 shows the board's FPGA. On the card the names are always `gameboy.cor` and `gba.cor`.
+- **`Reset` and `Restart Core`** are the first two rows of F1. `Reset` resets the machine. `Restart Core` starts the core completely new, as from the host's menu: the core, the ROMs and the settings. The files in the media slots stay in. This needs MultiCore 0.4.0; an older host loads the ROMs again and resets the machine. The row `Restart core` in F8 is gone.
+- **A new browser asks at the board**: the screen shows a question with a code, and RETURN allows it. One permission is good for the host and for all cores that have this change.
 
 ## Get it
 

@@ -186,3 +186,5 @@ not a fork: an owner cannot fork his own repository).
 - 2026-12-22: the repository moved from `Jondalar/TRX64U-MC-GameBoy` to `trx64-mc/gameboy` (Alex), with its releases and tags; secrets and
   variables come from the organization. Vivado host `ephemeral` as the organization's other cores. The bitstream keys are the same. The
   registry entries name the old repository until the next release; GitHub forwards the links.
+- 2026-12-27: version 0.4.0 of both cores on branch `sdk-0.9.0`: SDK 0.9.0 (Reset and Restart Core are the base's, first rows of F1), the scripts and the pipeline from `trx64mc-cli` 0.3.0,
+  `parts` for the XC7A50T and the XC7A100T (`<core>_100T.cor`). The XC7A50T bitstreams stay (`gameboy-2740714d40c00f3b`, `gba-a6c04c1dae2d3757`). Board open.
