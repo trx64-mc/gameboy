@@ -41,6 +41,15 @@ reg_status = "machine.status"
 mask = 0x02
 timeout_ms = 200
 
+# ---- the BIOS: the user's own file, required (F8 Cores and ROMs shows it; docs/specs/gba.md D2). The base looks in cores/gba/roms/, waits for it
+# at the start and hands it to lib/gba.cc
+[[rom]]
+role = "GBA BIOS"
+names = ["gba_bios.bin"]
+sizes = [16384]
+required = true
+put_op = "gba.put_bios"
+
 # ---- settings
 [[core_setting]]
 key = "Save Changed Cartridge"

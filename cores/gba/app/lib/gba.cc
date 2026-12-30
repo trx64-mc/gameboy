@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The code of the Game Boy Advance core (the library `gba` of app/sdk.toml, the hooks desc.toml names). docs/specs/gba.md is the spec.
-//   gba.load PATH    a cartridge file (.gba): the user's BIOS from roms/gba_bios.bin into the core's block RAM (D2: there is no built-in one),
-//                    the image into the DDR2 at 0x02000000, the save memory from saves/<name>.sav into the DDR2 at 0x01040000, the save
-//                    type and the cartridge clock (D4), the clock from the save file or the wall clock (D5); the machine runs. The menu's
+//   gba.put_bios     the user's BIOS into the core's block RAM (D2: there is no built-in one); the base's ROM block calls it at the start
+//                    with the file of desc.toml's [[rom]] (roms/gba_bios.bin)
+//   gba.load PATH    a cartridge file (.gba): the image into the DDR2 at 0x02000000, the save memory from saves/<name>.sav into the DDR2
+//                    at 0x01040000, the save type and the cartridge clock (D4), the clock from the save file or the wall clock (D5); the machine runs. The menu's
 //                    job of "Play" (desc.toml job = true) and the base's restore and config job (slot_steps) load it in steps with a
 //                    percentage and <- to cancel (SDK base 4.2, MultiCore T312; load below)
 //   gba.poll        every 100 ms: a write to the save memory marks the save file (the base's write-back service writes it, the setting
@@ -206,21 +207,18 @@ SaveType scan(const uint8_t *p, uint32_t n, const uint8_t *end)
 }
 
 // ---------------------------------------------------------------- the BIOS (D2): the user's own file, required
-bool bios_load(OpOut &o)
+// The base's ROM block finds it (desc.toml [[rom]], MultiCore T391 D4: F8 "Cores and ROMs" shows it) and hands it to gba.put_bios before the
+// start goes on, again after a reload or another choice of the file. The core's block RAM keeps it across a reset and a cartridge load.
+bool g_bios;
+int op_put_bios(CoreCtx *, const OpArgs &a, OpOut &o)
 {
-    char dir[200], path[260];
-    if (!g_api->ctx || !g_api->ctx->core_folder("roms", dir, sizeof dir)) { fail(o, "No folder for the BIOS"); return false; }
-    int p = 0;
-    str_add(path, sizeof path, &p, dir);
-    str_add(path, sizeof path, &p, "/gba_bios.bin");
-    if (g_api->fs->load(path, g_buf, BIOS_BYTES) != (int)BIOS_BYTES) {
-        fail(o, "The Game Boy Advance needs its BIOS: put your 16 KiB file as ", path);
-        return false;
-    }
+    if (!g_api->io) return fail(o, "No register window");
+    if (a.len(0) != BIOS_BYTES) return fail(o, "The BIOS file is not 16 KiB");
     wr8(DRV_gba_bios_addr_ADDR, 0, 0);
     wr8(DRV_gba_bios_addr_ADDR, 0, 1);
-    for (uint32_t i = 0; i < BIOS_BYTES; i++) wr8(DRV_gba_bios_data_ADDR, g_buf[i]);
-    return true;
+    for (uint32_t i = 0; i < BIOS_BYTES; i++) wr8(DRV_gba_bios_data_ADDR, a.p(0)[i]);
+    g_bios = true;
+    return OPE_OK;
 }
 
 // ---------------------------------------------------------------- gba.load
@@ -274,7 +272,7 @@ void load_drop()
     slot_emptied();
 }
 
-// The file opened and checked, the old cartridge out, the BIOS in: the job is on with nothing of the image loaded. Into an empty slot (and
+// The file opened and checked, the old cartridge out: the job is on with nothing of the image loaded. Into an empty slot (and
 // while the base restores the stored mounts) the base releases the machine after the operation's last call (hook_release, api.md 9.7.14).
 int load_begin(const char *path, OpOut &o)
 {
@@ -294,7 +292,7 @@ int load_begin(const char *path, OpOut &o)
     g_job.replaces = g_cart.loaded;
     wr8(DRV_gba_ctrl_ADDR, 0);                                  // held in reset
     g_cart.loaded = false;
-    if (!bios_load(o)) { g_api->fs->close(f); slot_emptied(); return OPE_FAILED; }
+    if (!g_bios) { g_api->fs->close(f); slot_emptied(); return fail(o, "The Game Boy Advance needs its BIOS: roms/gba_bios.bin"); }
     g_job.f = f;
     g_job.c.rom_size = (uint32_t)size;
     int p = 0;
@@ -551,9 +549,11 @@ int slot_eject(int, char *, int)
 }
 
 const ArgSpec load_args[] = { ARG_PATH("path") };
+const ArgSpec bios_args[] = { ARG_BLOB("data") };
 const LibOpDecl ops[] = {
     { "gba.load", load_args, 1, op_load },
     { "gba.poll", nullptr, 0, op_poll },
+    { "gba.put_bios", bios_args, 1, op_put_bios },
 };
 const LibStateDecl states[] = { { "gba.cartridge", st_cartridge }, { "gba.save", st_save } };
 // size: the whole table of base 4.2 (start, menu_closed, base_setting_changed, menu_video: none); slot_steps 1: slot_mount loads in steps

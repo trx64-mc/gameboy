@@ -16,6 +16,10 @@ This repository is also the first outside walk of
 
 No ROM, BIOS or cartridge image is in this repository or in a `.cor` it publishes.
 
+## Not yet released
+
+- **Game Boy Advance: the BIOS is named in the core's description.** F8 `Cores and ROMs` of the host shows whether `gba_bios.bin` is there. A start without the file now waits and names it, as the other cores with a needed ROM do, and goes on when the file is there.
+
 ## New in 0.4.0
 
 - **For both FPGAs**: a release holds one file for a board with the XC7A50T (`gameboy.cor` or `gba.cor`) and one for a board with the XC7A100T (`gameboy_100T.cor` or `gba_100T.cor`), with the same version. F8 System of host 0.4.0 shows the board's FPGA. On the card the names are always `gameboy.cor` and `gba.cor`.

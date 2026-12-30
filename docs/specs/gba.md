@@ -37,7 +37,7 @@ time as BCD registers that the outside reads and writes (select 0 date, 1 status
   G1 below). Save memory: every access to the DDR2. 8 KiB each is what the block RAM leaves (G1); 16 KiB each did not fit.
 - BIOS: 16 KiB block RAM (`rtl/gba_bios.v`), written by the app from `roms/gba_bios.bin` (D2).
 - Registers: block `gba` in `app/gateware.toml` (0x101A0100-0x101A013F, `rtl/gba_regs.v`).
-- App (`app/lib/gba.cc`): refuses to start without the BIOS and says where it goes; save type first from Game Bub's game table (game code
+- App (`app/lib/gba.cc`): the BIOS is a needed `[[rom]]` of `app/desc.toml` (MultiCore T391 D4): the base waits for it at the start and names it, the library puts it into the block RAM (`gba.put_bios`); save type first from Game Bub's game table (game code
   at 0xAC: Pokémon Ruby/Sapphire/Emerald and the other clock cartridges, the sensor games' save types), else from the library strings
   (EEPROM_V, SRAM_V, SRAM_F_V, FLASH_V, FLASH512_V, FLASH1M_V) as Game Bub's firmware scans; the save file is Game Bub's (memory, then 16
   bytes of clock and the time of writing); the clock goes on by the time off (wall clock), else from the wall clock.
