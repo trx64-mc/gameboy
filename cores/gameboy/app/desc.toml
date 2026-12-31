@@ -122,3 +122,21 @@ per_pad = true               # one controller: the second register is never pick
 regs = [0x102, 0]            # gb.pad (the pad section takes numbers, not names)
 buttons = ["A", "B", "Select", "Start", "Up", "Down", "Left", "Right"]
 default = ["face_right", "face_bottom", "select", "start", "up", "down", "left", "right"]
+
+# ---- what a client of the core shows (T389 D10, D3): status panels and the words for the core's own operations. Record 12 of the .cor; the menu shows neither.
+[[panel]]
+title = "GAME BOY"
+rows = [
+  { label = "Cartridge", state = "gb.cartridge" },
+  { label = "Clock", state = "gb.clock" },
+  { label = "Boot", setting = "Boot" },
+  { label = "GBC colours", setting = "Colour Game Boy colours" },
+  { label = "B/W palette", setting = "Black-and-white palette" },
+  { label = "Save changed", setting = "Save Changed Cartridge" },
+]
+
+[[command]]
+op = "gb.load"
+title = "Play a cartridge"
+help = "Loads a .gb or .gbc file and runs it."
+word = "/play"
