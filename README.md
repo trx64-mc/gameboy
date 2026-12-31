@@ -16,8 +16,18 @@ This repository is also the first outside walk of
 
 No ROM, BIOS or cartridge image is in this repository or in a `.cor` it publishes.
 
-## Not yet released
+## New in 0.5.0
 
+For both cores, unless a line names one.
+
+- **LEDs of the case**: they show what you choose in the host's F8.
+- **Sound on the optical output**: the core's sound also goes out of the optical S/PDIF output in the 3.5 mm jack.
+- **Capture devices**: a steadier picture, because the vertical sync now starts together with a horizontal one.
+- **Picture changes**: the host's settings `Sync pause` and `Confirm time` (F8) now also count in the core.
+- **Bug report**: `Bug report` in the core's F8 writes one to the card or stick.
+- **File Browser**: several files and whole folders can be copied, moved or deleted in one go.
+- **ROM check (Game Boy Advance)**: the menu warns when the BIOS file is not the expected one.
+- Built with SDK 0.11.0.
 - **Game Boy Advance: the BIOS is named in the core's description.** F8 `Cores and ROMs` of the host shows whether `gba_bios.bin` is there. A start without the file now waits and names it, as the other cores with a needed ROM do, and goes on when the file is there.
 
 ## New in 0.4.0
