@@ -16,6 +16,13 @@ This repository is also the first outside walk of
 
 No ROM, BIOS or cartridge image is in this repository or in a `.cor` it publishes.
 
+## New in 0.6.0
+
+- **Apps on F6**: the core's menu has the page `Apps` as soon as an application with a page of its own is installed, for example the terminal (`terminal.u2a`). You add one in the File Browser of the host with **A** (MultiCore 0.4.1).
+- **A USB stick comes back** after a failed transfer. Before, one failed read or write gave the stick up until a restart ([#575](https://github.com/Jondalar/TRX64U-MultiCore/issues/575)).
+- **`SD` is on the screen only while an SD card is in.**
+- Built with SDK 0.13.0. The bitstreams are those of 0.5.0.
+
 ## New in 0.5.0
 
 For both cores, unless a line names one.
